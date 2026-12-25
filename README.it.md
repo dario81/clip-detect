@@ -16,6 +16,24 @@ un flusso continuo: analizza il filmato che registrano.
 > **Stato:** prima versione. È stata provata con Blue Onyx. CodeProject.AI Server
 > e DeepStack offrono la stessa interfaccia ma non sono stati provati.
 
+## Due progetti che lavorano insieme
+
+| Progetto | Che cos'è | Che cosa fa |
+|---|---|---|
+| [Clip Detect](https://github.com/dario81/clip-detect/blob/main/README.it.md) | Integrazione | Prende foto e filmati dalle telecamere, invia i fotogrammi da analizzare e dà alle automazioni il risultato, la foto con il riquadro e il filmato. |
+| [Blue Onyx per Home Assistant](https://github.com/dario81/blue-onyx-app/blob/main/README.it.md) | App | Riceve ogni fotogramma e risponde con gli oggetti trovati e la loro posizione. |
+
+`telecamera → Clip Detect → Blue Onyx → Clip Detect → la tua automazione`
+
+Per usarli insieme, tutto dentro Home Assistant:
+
+1. Installa e avvia l'[app Blue Onyx](https://github.com/dario81/blue-onyx-app/blob/main/README.it.md#installazione), poi copia l'indirizzo che trovi nel suo registro.
+2. Installa [Clip Detect](https://github.com/dario81/clip-detect/blob/main/README.it.md#installazione) e inserisci quell'indirizzo.
+3. Aggiungi le telecamere in Clip Detect e crea un'automazione da uno dei suoi blueprint.
+
+Ognuno funziona anche da solo: Clip Detect accetta un server Blue Onyx su un altro computer, e
+l'app accetta immagini da altri programmi.
+
 ## Requisiti
 
 - Home Assistant 2026.10 o successivo.

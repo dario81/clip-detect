@@ -16,6 +16,24 @@ stream: it analyzes the clip they record instead.
 > **Status:** first version. It has been tried with Blue Onyx. CodeProject.AI
 > Server and DeepStack offer the same interface but have not been tried.
 
+## Two projects that work together
+
+| Project | What it is | What it does |
+|---|---|---|
+| [Clip Detect](https://github.com/dario81/clip-detect) | Integration | Gets pictures and recordings from the cameras, sends the frames to be analyzed, and gives your automations the result, the picture with the box and the clip. |
+| [Blue Onyx for Home Assistant](https://github.com/dario81/blue-onyx-app) | App | Receives each frame and answers with the objects it finds and where they are. |
+
+`camera → Clip Detect → Blue Onyx → Clip Detect → your automation`
+
+To use them together, all inside Home Assistant:
+
+1. Install and start the [Blue Onyx app](https://github.com/dario81/blue-onyx-app#install), then copy the address shown in its log.
+2. Install [Clip Detect](https://github.com/dario81/clip-detect#installation) and enter that address.
+3. Add your cameras in Clip Detect and create an automation from one of its blueprints.
+
+Each one also works alone: Clip Detect accepts a Blue Onyx server on another computer, and the
+app accepts pictures from other programs.
+
 ## Requirements
 
 - Home Assistant 2026.10 or later.
