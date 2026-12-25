@@ -7,6 +7,8 @@ objects in camera **pictures and recordings**, using a detection server in your
 own network. It is made above all for battery cameras, which have no continuous
 stream: it analyzes the clip they record instead.
 
+<img src="docs/images/clip.jpg" width="700" alt="A person in a garden, found and framed by Clip Detect">
+
 - Everything is configured from the user interface.
 - Works on a snapshot of any camera, on files, addresses and media sources.
 - Finds the recordings of **Imou** and **Arlo** cameras by itself.
@@ -34,6 +36,8 @@ To use them together, all inside Home Assistant:
 Each one also works alone: Clip Detect accepts a Blue Onyx server on another computer, and the
 app accepts pictures from other programs.
 
+**Contents:** [Requirements](#requirements) · [Installation](#installation) · [First detection](#first-detection) · [Settings](#settings) · [Actions](#actions) · [**Examples**](docs/examples.md) · [Troubleshooting](#troubleshooting)
+
 ## Requirements
 
 - Home Assistant 2026.10 or later.
@@ -57,12 +61,30 @@ Then open **Settings → Devices & services → Add integration → Clip Detect*
 enter the address of the server, for example `http://192.168.1.10:32168`. If you use the
 Blue Onyx app, the address is in its log. The connection is tested before saving.
 
+<img src="docs/images/en/server.png" width="430" alt="Window for the address of the detection server">
+
+## First detection
+
+1. Open the [Actions tool](https://my.home-assistant.io/redirect/developer_services/) and choose *Analyze picture*.
+2. Pick a camera and press **Perform action**.
+3. Read the response: `detected: true` means that something was found. The picture with the box is in
+   **Media**, folder `clip_detect`.
+
+<img src="docs/images/en/response.png" width="700" alt="The action and its response">
+
+To be alerted by itself, continue with the [first example](docs/examples.md#1-alert-when-a-person-appears-without-yaml),
+which needs no YAML.
+
 ## Settings
 
 All of them are on the page of the integration. Nothing goes in
 `configuration.yaml`.
 
+<img src="docs/images/en/integration.png" width="700" alt="The page of the integration with two cameras">
+
 ### General settings
+
+The gear next to *Clip Detect* opens them.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -76,17 +98,35 @@ All of them are on the page of the integration. Nothing goes in
 | Folder | `clip_detect` | Inside the media folder |
 | Days to keep files | 7 | Older files are deleted at the next save. 0 keeps them forever |
 
+<details><summary>Show the window</summary>
+
+<img src="docs/images/en/settings.png" width="430" alt="General settings">
+
+</details>
+
 ### Settings of one camera
 
 **Add camera** sets objects, confidence and **zones to ignore** for that camera
 only. What you leave empty follows the general settings. What an action specifies
-wins over both.
+wins over both. For example, with a general minimum of 50% and 60% for the porch,
+an action that asks for 75% uses 75%.
+
+<img src="docs/images/en/camera.png" width="430" alt="Settings of one camera, with a zone to ignore">
+
+### Zones to ignore
 
 A zone is a rectangle `x1,y1,x2,y2` in percent of the picture, from the top left
 corner: `0,0,50,40` is the left half of the upper 40%. Only objects that lie
 **entirely** inside a zone are ignored, so a person walking in front of it is
 still found. Zones suit things that always look like a person: a statue, a coat
 rack, a trunk.
+
+<img src="docs/images/zones.jpg" width="700" alt="A picture with its percentages and a zone around a stone pillar">
+
+In this picture the zone `60,55,70,75` covers the stone pillar: it goes from 60% to 70% of the
+width and from 55% to 75% of the height. The person on the path is found as usual.
+
+Leave a little room around the object: if its box sticks out of the zone, it is not ignored.
 
 ## Actions
 
@@ -132,42 +172,25 @@ timings: {wait: 0.0, fetch: 1.1, attempts: 1, analysis: 1.6, total: 2.7}
 
 ## Examples
 
+The [**examples**](docs/examples.md) explain step by step how to:
+
+- get an alert when a person appears, without YAML;
+- send picture and clip to a phone or to Telegram;
+- show the last detection on a dashboard;
+- act differently for people and cars, count the cars, watch only one part of the picture;
+- analyze files, and Imou and Arlo recordings;
+- find the right values for your cameras.
+
+<img src="docs/images/en/dashboard.png" width="700" alt="Dashboard with the last detection and the number of cars">
+
 Ready-made automations are in
 [`blueprints/automation/clip_detect`](blueprints/automation/clip_detect):
-snapshot on motion for any camera, new Arlo clip, Imou alert. Copy them into the
-same folder of your configuration, or import them by address.
 
-A snapshot when someone rings, sent to a phone:
-
-```yaml
-triggers:
-  - trigger: state
-    entity_id: binary_sensor.doorbell
-    to: "on"
-actions:
-  - action: clip_detect.analyze_image
-    data:
-      entity_id: camera.porch
-    response_variable: detection
-  - if: "{{ detection.detected }}"
-    then:
-      - action: notify.mobile_app_phone
-        data:
-          message: "{{ detection.label }} ({{ detection.confidence }}%)"
-          data:
-            image: "{{ detection.image | replace('/media/', '/media/local/') }}"
-```
-
-A file that another program recorded, looking for cars and people:
-
-```yaml
-- action: clip_detect.analyze_video
-  data:
-    path: /media/nvr/gate.mp4
-    objects: [person, car]
-    confidence: 60
-  response_variable: detection
-```
+| Blueprint | Use it for |
+|---|---|
+| `snapshot.yaml` | Any camera with a motion sensor |
+| `arlo.yaml` | Every new clip of an Arlo camera |
+| `imou.yaml` | Imou alerts: picture first, then the recording |
 
 ## Troubleshooting
 
@@ -206,4 +229,4 @@ At this level the log contains file names and results, not addresses or keys.
 ## Development
 
 See [docs/development.md](docs/development.md). Released under the
-[MIT licence](LICENSE).
+[MIT licence](LICENSE). The pictures in the examples are [CC0](docs/images/SOURCES.md).
