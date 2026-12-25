@@ -1,0 +1,52 @@
+blueprint:
+  name: Clip Detect - snapshot on motion
+  description: >-
+    When a motion sensor turns on, looks for people or objects in a snapshot of
+    any camera. The result is available to your actions as "detection".
+  domain: automation
+  homeassistant:
+    min_version: 2026.10.0
+  input:
+    motion:
+      name: Motion sensor
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+    camera:
+      name: Camera
+      selector:
+        entity:
+          filter:
+            - domain: camera
+    actions:
+      name: Actions
+      description: >-
+        What to do when something is found. Use detection.image,
+        detection.label and detection.confidence.
+      selector:
+        action:
+    pause:
+      name: Pause
+      description: Minimum time between two analyses.
+      default: 30
+      selector:
+        number: {min: 0, max: 3600, unit_of_measurement: s}
+mode: single
+max_exceeded: silent
+triggers:
+  - trigger: state
+    entity_id: !input motion
+    from: "off"
+    to: "on"
+actions:
+  - action: clip_detect.analyze_image
+    data:
+      entity_id: !input camera
+    response_variable: detection
+  - if:
+      - condition: template
+        value_template: "{{ detection.detected }}"
+    then: !input actions
+  - delay:
+      seconds: !input pause

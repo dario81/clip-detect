@@ -1,0 +1,16 @@
+{
+  "services": {
+    "analyze_image": {
+      "service": "mdi:image-search"
+    },
+    "analyze_video": {
+      "service": "mdi:movie-search"
+    },
+    "analyze_recording": {
+      "service": "mdi:cctv"
+    },
+    "analyze_imou_alert": {
+      "service": "mdi:motion-sensor"
+    }
+  }
+}

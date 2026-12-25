@@ -1,0 +1,123 @@
+analyze_image:
+  fields:
+    entity_id:
+      selector:
+        entity: {domain: [camera, image]}
+    url:
+      selector:
+        text: {type: url}
+    path:
+      selector:
+        text:
+    media_content_id:
+      selector:
+        text:
+    objects:
+      selector:
+        select: {options: [person, bicycle, car, motorcycle, bus, truck, bird, cat, dog, horse], multiple: true, custom_value: true, translation_key: objects}
+    confidence:
+      selector:
+        number: {min: 10, max: 100, unit_of_measurement: "%"}
+    ignore_zones:
+      example: '["0,0,50,40"]'
+      selector:
+        text: {multiple: true}
+    annotate:
+      selector:
+        boolean:
+    save:
+      selector:
+        select: {options: [detected, always, never], translation_key: save}
+analyze_video:
+  fields:
+    url:
+      selector:
+        text: {type: url}
+    path:
+      selector:
+        text:
+    media_content_id:
+      selector:
+        text:
+    entity_id:
+      selector:
+        entity: {domain: camera}
+    objects:
+      selector:
+        select: {options: [person, bicycle, car, motorcycle, bus, truck, bird, cat, dog, horse], multiple: true, custom_value: true, translation_key: objects}
+    confidence:
+      selector:
+        number: {min: 10, max: 100, unit_of_measurement: "%"}
+    stop_confidence:
+      selector:
+        number: {min: 10, max: 100, unit_of_measurement: "%"}
+    ignore_zones:
+      example: '["0,0,50,40"]'
+      selector:
+        text: {multiple: true}
+    frame_rate:
+      selector:
+        number: {min: 0.1, max: 10, step: 0.1, unit_of_measurement: fps, mode: box}
+    annotate:
+      selector:
+        boolean:
+    save:
+      selector:
+        select: {options: [detected, always, never], translation_key: save}
+analyze_recording:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity: {filter: [{domain: camera, integration: imou_life}, {domain: camera, integration: aarlo}]}
+    since:
+      selector:
+        datetime:
+    wait:
+      default: 90
+      selector:
+        number: {min: 0, max: 300, unit_of_measurement: s}
+    objects:
+      selector:
+        select: {options: [person, bicycle, car, motorcycle, bus, truck, bird, cat, dog, horse], multiple: true, custom_value: true, translation_key: objects}
+    confidence:
+      selector:
+        number: {min: 10, max: 100, unit_of_measurement: "%"}
+    stop_confidence:
+      selector:
+        number: {min: 10, max: 100, unit_of_measurement: "%"}
+    ignore_zones:
+      example: '["0,0,50,40"]'
+      selector:
+        text: {multiple: true}
+    frame_rate:
+      selector:
+        number: {min: 0.1, max: 10, step: 0.1, unit_of_measurement: fps, mode: box}
+    annotate:
+      selector:
+        boolean:
+    save:
+      selector:
+        select: {options: [detected, always, never], translation_key: save}
+analyze_imou_alert:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity: {filter: [{domain: camera, integration: imou_life}]}
+    objects:
+      selector:
+        select: {options: [person, bicycle, car, motorcycle, bus, truck, bird, cat, dog, horse], multiple: true, custom_value: true, translation_key: objects}
+    confidence:
+      selector:
+        number: {min: 10, max: 100, unit_of_measurement: "%"}
+    ignore_zones:
+      example: '["0,0,50,40"]'
+      selector:
+        text: {multiple: true}
+    annotate:
+      selector:
+        boolean:
+    save:
+      selector:
+        select: {options: [detected, always, never], translation_key: save}

@@ -1,0 +1,5 @@
+pytest-homeassistant-custom-component
+ha-ffmpeg
+imageio-ffmpeg
+Pillow
+PyTurboJPEG

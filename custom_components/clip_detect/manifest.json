@@ -1,0 +1,15 @@
+{
+  "domain": "clip_detect",
+  "name": "Clip Detect",
+  "after_dependencies": ["aarlo", "imou_life"],
+  "codeowners": ["@dario81"],
+  "config_flow": true,
+  "dependencies": ["camera", "ffmpeg", "http", "image", "media_source"],
+  "documentation": "https://github.com/dario81/clip-detect",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/dario81/clip-detect/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

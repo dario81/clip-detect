@@ -1,0 +1,387 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Detection server",
+        "description": "Blue Onyx, CodeProject.AI Server or DeepStack. The connection is tested before saving.",
+        "data": {
+          "url": "Address",
+          "api_key": "API key"
+        },
+        "data_description": {
+          "url": "Address of the server, for example http://192.168.1.10:32168",
+          "api_key": "Only if the server requires one."
+        }
+      },
+      "reconfigure": {
+        "title": "Detection server",
+        "description": "Blue Onyx, CodeProject.AI Server or DeepStack. The connection is tested before saving.",
+        "data": {
+          "url": "Address",
+          "api_key": "API key"
+        },
+        "data_description": {
+          "url": "Address of the server, for example http://192.168.1.10:32168",
+          "api_key": "Only if the server requires one."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The server cannot be reached.",
+      "invalid_answer": "Something answered, but not a compatible detection server, or the API key is wrong.",
+      "invalid_url": "Enter an address starting with http:// or https://."
+    },
+    "abort": {
+      "reconfigure_successful": "Settings updated.",
+      "single_instance_allowed": "Already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "General settings",
+        "description": "Used unless a camera or an action says otherwise.",
+        "data": {
+          "objects": "Objects",
+          "confidence": "Minimum confidence",
+          "stop_confidence": "Stop confidence",
+          "frame_rate": "Frames per second",
+          "frame_width": "Maximum frame width",
+          "annotate": "Draw boxes",
+          "save": "Save files",
+          "folder": "Folder",
+          "retention_days": "Days to keep files"
+        },
+        "data_description": {
+          "objects": "What to look for. An empty list means any object.",
+          "confidence": "Below this value a detection does not count.",
+          "stop_confidence": "When a frame reaches this value the rest of the clip is skipped.",
+          "frame_rate": "How many frames to analyze for every second of the clip.",
+          "frame_width": "Larger frames are reduced before the analysis.",
+          "annotate": "Draw a box with the confidence around every object.",
+          "save": "When to save the picture and the clip.",
+          "folder": "Folder for saved files, inside the media folder.",
+          "retention_days": "Older files saved by Clip Detect are deleted at the next save. 0 keeps them forever."
+        }
+      }
+    },
+    "error": {
+      "invalid_folder": "Use only letters, digits, - and _, with / between folders."
+    }
+  },
+  "config_subentries": {
+    "camera": {
+      "entry_type": "Camera",
+      "initiate_flow": {
+        "user": "Add camera",
+        "reconfigure": "Change camera"
+      },
+      "step": {
+        "user": {
+          "title": "Camera settings",
+          "description": "Settings for this camera. What you leave empty follows the general settings.",
+          "data": {
+            "entity_id": "Camera",
+            "objects": "Objects",
+            "confidence": "Minimum confidence",
+            "stop_confidence": "Stop confidence",
+            "ignore_zones": "Zones to ignore"
+          },
+          "data_description": {
+            "entity_id": "The camera these settings apply to.",
+            "objects": "What to look for with this camera.",
+            "confidence": "Below this value a detection does not count.",
+            "stop_confidence": "When a frame reaches this value the rest of the clip is skipped.",
+            "ignore_zones": "Rectangles x1,y1,x2,y2 in percent of the picture, from the top left corner. Only objects entirely inside are ignored."
+          }
+        },
+        "reconfigure": {
+          "title": "Camera settings",
+          "description": "Settings for this camera. What you leave empty follows the general settings.",
+          "data": {
+            "entity_id": "Camera",
+            "objects": "Objects",
+            "confidence": "Minimum confidence",
+            "stop_confidence": "Stop confidence",
+            "ignore_zones": "Zones to ignore"
+          },
+          "data_description": {
+            "entity_id": "The camera these settings apply to.",
+            "objects": "What to look for with this camera.",
+            "confidence": "Below this value a detection does not count.",
+            "stop_confidence": "When a frame reaches this value the rest of the clip is skipped.",
+            "ignore_zones": "Rectangles x1,y1,x2,y2 in percent of the picture, from the top left corner. Only objects entirely inside are ignored."
+          }
+        }
+      },
+      "error": {
+        "already_configured": "This camera already has its own settings.",
+        "invalid_zone": "Write every zone as x1,y1,x2,y2 with numbers from 0 to 100, for example 0,0,50,40."
+      },
+      "abort": {
+        "reconfigure_successful": "Settings updated."
+      }
+    }
+  },
+  "selector": {
+    "objects": {
+      "options": {
+        "person": "Person",
+        "bicycle": "Bicycle",
+        "car": "Car",
+        "motorcycle": "Motorcycle",
+        "bus": "Bus",
+        "truck": "Truck",
+        "bird": "Bird",
+        "cat": "Cat",
+        "dog": "Dog",
+        "horse": "Horse"
+      }
+    },
+    "save": {
+      "options": {
+        "detected": "Only when something is found",
+        "always": "Always",
+        "never": "Never"
+      }
+    }
+  },
+  "services": {
+    "analyze_image": {
+      "name": "Analyze picture",
+      "description": "Looks for objects in a picture: a snapshot of a camera, a file or an address.",
+      "fields": {
+        "entity_id": {
+          "name": "Camera",
+          "description": "The camera to look at. Its own settings, if any, are applied."
+        },
+        "url": {
+          "name": "Address",
+          "description": "Address of the file (http or https)."
+        },
+        "path": {
+          "name": "File",
+          "description": "File in a folder that Home Assistant is allowed to read, for example in /media."
+        },
+        "media_content_id": {
+          "name": "Media identifier",
+          "description": "Identifier from the media browser, starting with media-source://."
+        },
+        "objects": {
+          "name": "Objects",
+          "description": "What to look for. An empty list means any object."
+        },
+        "confidence": {
+          "name": "Minimum confidence",
+          "description": "Below this value a detection does not count."
+        },
+        "ignore_zones": {
+          "name": "Zones to ignore",
+          "description": "Rectangles x1,y1,x2,y2 in percent of the picture, from the top left corner. Only objects entirely inside are ignored."
+        },
+        "annotate": {
+          "name": "Draw boxes",
+          "description": "Draw a box with the confidence around every object."
+        },
+        "save": {
+          "name": "Save files",
+          "description": "When to save the picture and the clip."
+        }
+      }
+    },
+    "analyze_video": {
+      "name": "Analyze clip",
+      "description": "Looks for objects in the frames of a clip. Give one of address, file or media identifier.",
+      "fields": {
+        "url": {
+          "name": "Address",
+          "description": "Address of the file (http or https)."
+        },
+        "path": {
+          "name": "File",
+          "description": "File in a folder that Home Assistant is allowed to read, for example in /media."
+        },
+        "media_content_id": {
+          "name": "Media identifier",
+          "description": "Identifier from the media browser, starting with media-source://."
+        },
+        "entity_id": {
+          "name": "Camera",
+          "description": "The camera to look at. Its own settings, if any, are applied."
+        },
+        "objects": {
+          "name": "Objects",
+          "description": "What to look for. An empty list means any object."
+        },
+        "confidence": {
+          "name": "Minimum confidence",
+          "description": "Below this value a detection does not count."
+        },
+        "stop_confidence": {
+          "name": "Stop confidence",
+          "description": "When a frame reaches this value the rest of the clip is skipped."
+        },
+        "ignore_zones": {
+          "name": "Zones to ignore",
+          "description": "Rectangles x1,y1,x2,y2 in percent of the picture, from the top left corner. Only objects entirely inside are ignored."
+        },
+        "frame_rate": {
+          "name": "Frames per second",
+          "description": "How many frames to analyze for every second of the clip."
+        },
+        "annotate": {
+          "name": "Draw boxes",
+          "description": "Draw a box with the confidence around every object."
+        },
+        "save": {
+          "name": "Save files",
+          "description": "When to save the picture and the clip."
+        }
+      }
+    },
+    "analyze_recording": {
+      "name": "Analyze camera recording",
+      "description": "Finds the recording of an Imou or Arlo camera and looks for objects in it.",
+      "fields": {
+        "entity_id": {
+          "name": "Camera",
+          "description": "The camera to look at. Its own settings, if any, are applied."
+        },
+        "since": {
+          "name": "Moment",
+          "description": "Moment of the movement. Default: now."
+        },
+        "wait": {
+          "name": "Maximum wait",
+          "description": "How long to wait for the recording to be available."
+        },
+        "objects": {
+          "name": "Objects",
+          "description": "What to look for. An empty list means any object."
+        },
+        "confidence": {
+          "name": "Minimum confidence",
+          "description": "Below this value a detection does not count."
+        },
+        "stop_confidence": {
+          "name": "Stop confidence",
+          "description": "When a frame reaches this value the rest of the clip is skipped."
+        },
+        "ignore_zones": {
+          "name": "Zones to ignore",
+          "description": "Rectangles x1,y1,x2,y2 in percent of the picture, from the top left corner. Only objects entirely inside are ignored."
+        },
+        "frame_rate": {
+          "name": "Frames per second",
+          "description": "How many frames to analyze for every second of the clip."
+        },
+        "annotate": {
+          "name": "Draw boxes",
+          "description": "Draw a box with the confidence around every object."
+        },
+        "save": {
+          "name": "Save files",
+          "description": "When to save the picture and the clip."
+        }
+      }
+    },
+    "analyze_imou_alert": {
+      "name": "Analyze Imou alert picture",
+      "description": "Experimental. Looks for objects in the picture taken by an Imou camera at its last alert. Much faster than the recording.",
+      "fields": {
+        "entity_id": {
+          "name": "Camera",
+          "description": "The camera to look at. Its own settings, if any, are applied."
+        },
+        "objects": {
+          "name": "Objects",
+          "description": "What to look for. An empty list means any object."
+        },
+        "confidence": {
+          "name": "Minimum confidence",
+          "description": "Below this value a detection does not count."
+        },
+        "ignore_zones": {
+          "name": "Zones to ignore",
+          "description": "Rectangles x1,y1,x2,y2 in percent of the picture, from the top left corner. Only objects entirely inside are ignored."
+        },
+        "annotate": {
+          "name": "Draw boxes",
+          "description": "Draw a box with the confidence around every object."
+        },
+        "save": {
+          "name": "Save files",
+          "description": "When to save the picture and the clip."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_image": {
+      "message": "The picture cannot be read."
+    },
+    "server_status": {
+      "message": "The detection server answered with status {status}."
+    },
+    "server_unreachable": {
+      "message": "The detection server cannot be reached."
+    },
+    "server_answer": {
+      "message": "The answer of the detection server was not understood."
+    },
+    "server_error": {
+      "message": "The detection server reported an error: {error}"
+    },
+    "media_unavailable": {
+      "message": "The media is not available: {error}"
+    },
+    "path_not_allowed": {
+      "message": "Home Assistant is not allowed to read {path}."
+    },
+    "file_not_found": {
+      "message": "File {path} does not exist."
+    },
+    "download_status": {
+      "message": "Download failed with status {status}."
+    },
+    "download_failed": {
+      "message": "Download failed ({error})."
+    },
+    "too_large": {
+      "message": "The file is too large."
+    },
+    "empty_video": {
+      "message": "The clip is empty."
+    },
+    "unsupported_playlist": {
+      "message": "This kind of HLS playlist is not supported."
+    },
+    "no_frames": {
+      "message": "No frame could be read from the clip."
+    },
+    "unsupported_camera": {
+      "message": "{entity} is not supported by this action."
+    },
+    "no_recording": {
+      "message": "The camera has no recording for that moment."
+    },
+    "list_unavailable": {
+      "message": "The list of recordings is not available: {error}"
+    },
+    "not_imou": {
+      "message": "This is not an Imou camera."
+    },
+    "no_alert": {
+      "message": "The camera sent no recent alert with a picture."
+    },
+    "unreadable_picture": {
+      "message": "The alert picture cannot be opened: {error}"
+    },
+    "no_snapshot": {
+      "message": "No picture from {entity}: {error}"
+    },
+    "not_loaded": {
+      "message": "Clip Detect is not configured or not loaded."
+    }
+  }
+}

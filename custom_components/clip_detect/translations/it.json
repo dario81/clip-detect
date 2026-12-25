@@ -1,0 +1,387 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Server di analisi",
+        "description": "Blue Onyx, CodeProject.AI Server o DeepStack. La connessione viene provata prima di salvare.",
+        "data": {
+          "url": "Indirizzo",
+          "api_key": "Chiave API"
+        },
+        "data_description": {
+          "url": "Indirizzo del server, per esempio http://192.168.1.10:32168",
+          "api_key": "Solo se il server la richiede."
+        }
+      },
+      "reconfigure": {
+        "title": "Server di analisi",
+        "description": "Blue Onyx, CodeProject.AI Server o DeepStack. La connessione viene provata prima di salvare.",
+        "data": {
+          "url": "Indirizzo",
+          "api_key": "Chiave API"
+        },
+        "data_description": {
+          "url": "Indirizzo del server, per esempio http://192.168.1.10:32168",
+          "api_key": "Solo se il server la richiede."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Il server non è raggiungibile.",
+      "invalid_answer": "Ha risposto qualcosa, ma non un server di analisi compatibile, oppure la chiave API è sbagliata.",
+      "invalid_url": "Inserisci un indirizzo che inizia con http:// o https://."
+    },
+    "abort": {
+      "reconfigure_successful": "Impostazioni aggiornate.",
+      "single_instance_allowed": "Già configurato."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Impostazioni generali",
+        "description": "Valgono se una telecamera o un'azione non indicano altro.",
+        "data": {
+          "objects": "Oggetti",
+          "confidence": "Sicurezza minima",
+          "stop_confidence": "Sicurezza per fermarsi",
+          "frame_rate": "Fotogrammi al secondo",
+          "frame_width": "Larghezza massima dei fotogrammi",
+          "annotate": "Disegna i riquadri",
+          "save": "Salva i file",
+          "folder": "Cartella",
+          "retention_days": "Giorni di conservazione"
+        },
+        "data_description": {
+          "objects": "Cosa cercare. Un elenco vuoto significa qualsiasi oggetto.",
+          "confidence": "Sotto questo valore un rilevamento non conta.",
+          "stop_confidence": "Quando un fotogramma raggiunge questo valore il resto del filmato viene saltato.",
+          "frame_rate": "Quanti fotogrammi analizzare per ogni secondo di filmato.",
+          "frame_width": "I fotogrammi più grandi vengono ridotti prima dell'analisi.",
+          "annotate": "Disegna un riquadro con la percentuale attorno a ogni oggetto.",
+          "save": "Quando salvare foto e filmato.",
+          "folder": "Cartella dei file salvati, dentro quella dei file multimediali.",
+          "retention_days": "I file più vecchi salvati da Clip Detect vengono eliminati al salvataggio successivo. 0 li conserva per sempre."
+        }
+      }
+    },
+    "error": {
+      "invalid_folder": "Usa solo lettere, cifre, - e _, con / tra le cartelle."
+    }
+  },
+  "config_subentries": {
+    "camera": {
+      "entry_type": "Telecamera",
+      "initiate_flow": {
+        "user": "Aggiungi telecamera",
+        "reconfigure": "Modifica telecamera"
+      },
+      "step": {
+        "user": {
+          "title": "Impostazioni della telecamera",
+          "description": "Impostazioni di questa telecamera. Ciò che lasci vuoto segue le impostazioni generali.",
+          "data": {
+            "entity_id": "Telecamera",
+            "objects": "Oggetti",
+            "confidence": "Sicurezza minima",
+            "stop_confidence": "Sicurezza per fermarsi",
+            "ignore_zones": "Zone da ignorare"
+          },
+          "data_description": {
+            "entity_id": "La telecamera a cui si applicano queste impostazioni.",
+            "objects": "Cosa cercare con questa telecamera.",
+            "confidence": "Sotto questo valore un rilevamento non conta.",
+            "stop_confidence": "Quando un fotogramma raggiunge questo valore il resto del filmato viene saltato.",
+            "ignore_zones": "Rettangoli x1,y1,x2,y2 in percentuale dell'immagine, dall'angolo in alto a sinistra. Si ignorano solo gli oggetti interamente dentro."
+          }
+        },
+        "reconfigure": {
+          "title": "Impostazioni della telecamera",
+          "description": "Impostazioni di questa telecamera. Ciò che lasci vuoto segue le impostazioni generali.",
+          "data": {
+            "entity_id": "Telecamera",
+            "objects": "Oggetti",
+            "confidence": "Sicurezza minima",
+            "stop_confidence": "Sicurezza per fermarsi",
+            "ignore_zones": "Zone da ignorare"
+          },
+          "data_description": {
+            "entity_id": "La telecamera a cui si applicano queste impostazioni.",
+            "objects": "Cosa cercare con questa telecamera.",
+            "confidence": "Sotto questo valore un rilevamento non conta.",
+            "stop_confidence": "Quando un fotogramma raggiunge questo valore il resto del filmato viene saltato.",
+            "ignore_zones": "Rettangoli x1,y1,x2,y2 in percentuale dell'immagine, dall'angolo in alto a sinistra. Si ignorano solo gli oggetti interamente dentro."
+          }
+        }
+      },
+      "error": {
+        "already_configured": "Questa telecamera ha già impostazioni proprie.",
+        "invalid_zone": "Scrivi ogni zona come x1,y1,x2,y2 con numeri da 0 a 100, per esempio 0,0,50,40."
+      },
+      "abort": {
+        "reconfigure_successful": "Impostazioni aggiornate."
+      }
+    }
+  },
+  "selector": {
+    "objects": {
+      "options": {
+        "person": "Persona",
+        "bicycle": "Bicicletta",
+        "car": "Auto",
+        "motorcycle": "Moto",
+        "bus": "Autobus",
+        "truck": "Camion",
+        "bird": "Uccello",
+        "cat": "Gatto",
+        "dog": "Cane",
+        "horse": "Cavallo"
+      }
+    },
+    "save": {
+      "options": {
+        "detected": "Solo quando si trova qualcosa",
+        "always": "Sempre",
+        "never": "Mai"
+      }
+    }
+  },
+  "services": {
+    "analyze_image": {
+      "name": "Analizza foto",
+      "description": "Cerca oggetti in una foto: istantanea di una telecamera, file o indirizzo.",
+      "fields": {
+        "entity_id": {
+          "name": "Telecamera",
+          "description": "La telecamera da analizzare. Se ha impostazioni proprie, vengono applicate."
+        },
+        "url": {
+          "name": "Indirizzo",
+          "description": "Indirizzo del file (http o https)."
+        },
+        "path": {
+          "name": "File",
+          "description": "File in una cartella che Home Assistant può leggere, per esempio in /media."
+        },
+        "media_content_id": {
+          "name": "Identificativo multimediale",
+          "description": "Identificativo della libreria multimediale, che inizia con media-source://."
+        },
+        "objects": {
+          "name": "Oggetti",
+          "description": "Cosa cercare. Un elenco vuoto significa qualsiasi oggetto."
+        },
+        "confidence": {
+          "name": "Sicurezza minima",
+          "description": "Sotto questo valore un rilevamento non conta."
+        },
+        "ignore_zones": {
+          "name": "Zone da ignorare",
+          "description": "Rettangoli x1,y1,x2,y2 in percentuale dell'immagine, dall'angolo in alto a sinistra. Si ignorano solo gli oggetti interamente dentro."
+        },
+        "annotate": {
+          "name": "Disegna i riquadri",
+          "description": "Disegna un riquadro con la percentuale attorno a ogni oggetto."
+        },
+        "save": {
+          "name": "Salva i file",
+          "description": "Quando salvare foto e filmato."
+        }
+      }
+    },
+    "analyze_video": {
+      "name": "Analizza filmato",
+      "description": "Cerca oggetti nei fotogrammi di un filmato. Indica uno tra indirizzo, file o identificativo multimediale.",
+      "fields": {
+        "url": {
+          "name": "Indirizzo",
+          "description": "Indirizzo del file (http o https)."
+        },
+        "path": {
+          "name": "File",
+          "description": "File in una cartella che Home Assistant può leggere, per esempio in /media."
+        },
+        "media_content_id": {
+          "name": "Identificativo multimediale",
+          "description": "Identificativo della libreria multimediale, che inizia con media-source://."
+        },
+        "entity_id": {
+          "name": "Telecamera",
+          "description": "La telecamera da analizzare. Se ha impostazioni proprie, vengono applicate."
+        },
+        "objects": {
+          "name": "Oggetti",
+          "description": "Cosa cercare. Un elenco vuoto significa qualsiasi oggetto."
+        },
+        "confidence": {
+          "name": "Sicurezza minima",
+          "description": "Sotto questo valore un rilevamento non conta."
+        },
+        "stop_confidence": {
+          "name": "Sicurezza per fermarsi",
+          "description": "Quando un fotogramma raggiunge questo valore il resto del filmato viene saltato."
+        },
+        "ignore_zones": {
+          "name": "Zone da ignorare",
+          "description": "Rettangoli x1,y1,x2,y2 in percentuale dell'immagine, dall'angolo in alto a sinistra. Si ignorano solo gli oggetti interamente dentro."
+        },
+        "frame_rate": {
+          "name": "Fotogrammi al secondo",
+          "description": "Quanti fotogrammi analizzare per ogni secondo di filmato."
+        },
+        "annotate": {
+          "name": "Disegna i riquadri",
+          "description": "Disegna un riquadro con la percentuale attorno a ogni oggetto."
+        },
+        "save": {
+          "name": "Salva i file",
+          "description": "Quando salvare foto e filmato."
+        }
+      }
+    },
+    "analyze_recording": {
+      "name": "Analizza registrazione della telecamera",
+      "description": "Trova la registrazione di una telecamera Imou o Arlo e vi cerca oggetti.",
+      "fields": {
+        "entity_id": {
+          "name": "Telecamera",
+          "description": "La telecamera da analizzare. Se ha impostazioni proprie, vengono applicate."
+        },
+        "since": {
+          "name": "Istante",
+          "description": "Istante del movimento. Se manca: adesso."
+        },
+        "wait": {
+          "name": "Attesa massima",
+          "description": "Quanto aspettare che il filmato sia disponibile."
+        },
+        "objects": {
+          "name": "Oggetti",
+          "description": "Cosa cercare. Un elenco vuoto significa qualsiasi oggetto."
+        },
+        "confidence": {
+          "name": "Sicurezza minima",
+          "description": "Sotto questo valore un rilevamento non conta."
+        },
+        "stop_confidence": {
+          "name": "Sicurezza per fermarsi",
+          "description": "Quando un fotogramma raggiunge questo valore il resto del filmato viene saltato."
+        },
+        "ignore_zones": {
+          "name": "Zone da ignorare",
+          "description": "Rettangoli x1,y1,x2,y2 in percentuale dell'immagine, dall'angolo in alto a sinistra. Si ignorano solo gli oggetti interamente dentro."
+        },
+        "frame_rate": {
+          "name": "Fotogrammi al secondo",
+          "description": "Quanti fotogrammi analizzare per ogni secondo di filmato."
+        },
+        "annotate": {
+          "name": "Disegna i riquadri",
+          "description": "Disegna un riquadro con la percentuale attorno a ogni oggetto."
+        },
+        "save": {
+          "name": "Salva i file",
+          "description": "Quando salvare foto e filmato."
+        }
+      }
+    },
+    "analyze_imou_alert": {
+      "name": "Analizza foto dell'avviso Imou",
+      "description": "Sperimentale. Cerca oggetti nella foto scattata da una telecamera Imou all'ultimo avviso. Molto più rapida della registrazione.",
+      "fields": {
+        "entity_id": {
+          "name": "Telecamera",
+          "description": "La telecamera da analizzare. Se ha impostazioni proprie, vengono applicate."
+        },
+        "objects": {
+          "name": "Oggetti",
+          "description": "Cosa cercare. Un elenco vuoto significa qualsiasi oggetto."
+        },
+        "confidence": {
+          "name": "Sicurezza minima",
+          "description": "Sotto questo valore un rilevamento non conta."
+        },
+        "ignore_zones": {
+          "name": "Zone da ignorare",
+          "description": "Rettangoli x1,y1,x2,y2 in percentuale dell'immagine, dall'angolo in alto a sinistra. Si ignorano solo gli oggetti interamente dentro."
+        },
+        "annotate": {
+          "name": "Disegna i riquadri",
+          "description": "Disegna un riquadro con la percentuale attorno a ogni oggetto."
+        },
+        "save": {
+          "name": "Salva i file",
+          "description": "Quando salvare foto e filmato."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_image": {
+      "message": "La foto non è leggibile."
+    },
+    "server_status": {
+      "message": "Il server di analisi ha risposto con stato {status}."
+    },
+    "server_unreachable": {
+      "message": "Il server di analisi non è raggiungibile."
+    },
+    "server_answer": {
+      "message": "La risposta del server di analisi non è comprensibile."
+    },
+    "server_error": {
+      "message": "Il server di analisi ha segnalato un errore: {error}"
+    },
+    "media_unavailable": {
+      "message": "Il contenuto multimediale non è disponibile: {error}"
+    },
+    "path_not_allowed": {
+      "message": "Home Assistant non può leggere {path}."
+    },
+    "file_not_found": {
+      "message": "Il file {path} non esiste."
+    },
+    "download_status": {
+      "message": "Scaricamento non riuscito, stato {status}."
+    },
+    "download_failed": {
+      "message": "Scaricamento non riuscito ({error})."
+    },
+    "too_large": {
+      "message": "Il file è troppo grande."
+    },
+    "empty_video": {
+      "message": "Il filmato è vuoto."
+    },
+    "unsupported_playlist": {
+      "message": "Questo tipo di playlist HLS non è supportato."
+    },
+    "no_frames": {
+      "message": "Nessun fotogramma leggibile nel filmato."
+    },
+    "unsupported_camera": {
+      "message": "{entity} non è supportata da questa azione."
+    },
+    "no_recording": {
+      "message": "La telecamera non ha registrazioni per quell'istante."
+    },
+    "list_unavailable": {
+      "message": "L'elenco delle registrazioni non è disponibile: {error}"
+    },
+    "not_imou": {
+      "message": "Non è una telecamera Imou."
+    },
+    "no_alert": {
+      "message": "La telecamera non ha inviato avvisi recenti con foto."
+    },
+    "unreadable_picture": {
+      "message": "La foto dell'avviso non si apre: {error}"
+    },
+    "no_snapshot": {
+      "message": "Nessuna foto da {entity}: {error}"
+    },
+    "not_loaded": {
+      "message": "Clip Detect non è configurato o non è attivo."
+    }
+  }
+}

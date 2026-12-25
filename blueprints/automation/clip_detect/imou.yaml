@@ -1,0 +1,90 @@
+blueprint:
+  name: Clip Detect - Imou alert
+  description: >-
+    When an Imou camera (official integration, with event push) detects motion,
+    analyzes the picture of the alert first, which takes a few seconds, and then
+    the recording. The result is available to your actions as "detection".
+  domain: automation
+  homeassistant:
+    min_version: 2026.10.0
+  input:
+    motion:
+      name: Motion sensor of the camera
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+              integration: imou_life
+    camera:
+      name: Camera
+      selector:
+        entity:
+          filter:
+            - domain: camera
+              integration: imou_life
+    picture_actions:
+      name: Actions for the picture
+      description: >-
+        As soon as something is found. Use detection.image, detection.label and
+        detection.confidence.
+      selector:
+        action:
+    clip_actions:
+      name: Actions for the recording
+      description: >-
+        When the recording is ready and something was found in the picture or in
+        the recording. Use detection.video.
+      default: []
+      selector:
+        action:
+    pause:
+      name: Pause
+      description: >-
+        Minimum time between two analyses. Protects the battery and the limits
+        of the Imou cloud.
+      default: 120
+      selector:
+        number: {min: 0, max: 3600, unit_of_measurement: s}
+mode: single
+max_exceeded: silent
+triggers:
+  - trigger: state
+    entity_id: !input motion
+    from: "off"
+    to: "on"
+actions:
+  - variables:
+      began: "{{ now().isoformat() }}"
+      pause: !input pause
+  - action: clip_detect.analyze_imou_alert
+    data:
+      entity_id: !input camera
+    response_variable: detection
+    continue_on_error: true
+  - variables:
+      seen: "{{ detection is defined and detection.detected }}"
+  - if:
+      - condition: template
+        value_template: "{{ seen }}"
+    then: !input picture_actions
+  - variables:
+      # A failed recording must not pass for the picture
+      detection: "{{ {} }}"
+  - action: clip_detect.analyze_recording
+    data:
+      entity_id: !input camera
+      since: "{{ began }}"
+      save: "{{ 'always' if seen else 'detected' }}"
+    response_variable: detection
+    continue_on_error: true
+  - if:
+      - condition: template
+        value_template: "{{ detection.detected | default(false) and not seen }}"
+    then: !input picture_actions
+  - if:
+      - condition: template
+        value_template: "{{ detection.video | default(none) is not none }}"
+    then: !input clip_actions
+  - delay:
+      seconds: >-
+        {{ [0, pause - (now() - as_datetime(began)).total_seconds()] | max | int }}

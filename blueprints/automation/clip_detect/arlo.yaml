@@ -1,0 +1,54 @@
+blueprint:
+  name: Clip Detect - new Arlo clip
+  description: >-
+    Looks for people or objects in every new clip of an Arlo camera (hass-aarlo
+    integration). The result is available to your actions as "detection".
+  domain: automation
+  homeassistant:
+    min_version: 2026.10.0
+  input:
+    camera:
+      name: Camera
+      selector:
+        entity:
+          filter:
+            - domain: camera
+              integration: aarlo
+    actions:
+      name: Actions
+      description: >-
+        What to do when something is found. Use detection.image,
+        detection.video, detection.label and detection.confidence.
+      selector:
+        action:
+mode: queued
+max: 10
+triggers:
+  - trigger: state
+    entity_id: !input camera
+    attribute: last_video
+variables:
+  camera: !input camera
+  video: "{{ state_attr(camera, 'last_video') or '' }}"
+  previous: >-
+    {{ (trigger.from_state.attributes.get('last_video') or '')
+       if trigger is defined and trigger.from_state else '' }}
+  # The file is named after its start, in milliseconds
+  start: >-
+    {{ (video | regex_findall('/([0-9]{13})[.]mp4') | first | default(0) | int) / 1000 }}
+conditions:
+  # Arlo renews the address of old clips, also after a restart
+  - condition: template
+    value_template: >-
+      {{ video.split('?')[0] != previous.split('?')[0]
+         and as_timestamp(now()) - start < 600 }}
+actions:
+  - action: clip_detect.analyze_video
+    data:
+      entity_id: "{{ camera }}"
+      url: "{{ video }}"
+    response_variable: detection
+  - if:
+      - condition: template
+        value_template: "{{ detection.detected }}"
+    then: !input actions
