@@ -20,7 +20,9 @@ un flusso continuo: analizza il filmato che registrano.
 
 - Home Assistant 2026.10 o successivo.
 - Un server con l'interfaccia di DeepStack (`/v1/vision/detection`), come
-  [Blue Onyx](https://github.com/xnorpx/blue-onyx).
+  [Blue Onyx](https://github.com/xnorpx/blue-onyx). Con Home Assistant OS
+  (Intel o AMD) può funzionare come app: vedi
+  [Blue Onyx per Home Assistant](https://github.com/dario81/blue-onyx-app).
 - Per i filmati Imou: l'integrazione ufficiale *Imou Life*. Per le foto degli
   avvisi serve anche il suo push degli eventi.
 - Per i filmati Arlo: [hass-aarlo](https://github.com/twrecked/hass-aarlo).
@@ -35,7 +37,8 @@ un flusso continuo: analizza il filmato che registrano.
 
 Poi apri **Impostazioni → Dispositivi e servizi → Aggiungi integrazione → Clip
 Detect** e inserisci l'indirizzo del server, per esempio
-`http://192.168.1.10:32168`. La connessione viene provata prima di salvare.
+`http://192.168.1.10:32168`. Se usi l'app Blue Onyx, l'indirizzo è nel suo
+registro. La connessione viene provata prima di salvare.
 
 ## Impostazioni
 

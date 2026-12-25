@@ -20,7 +20,9 @@ stream: it analyzes the clip they record instead.
 
 - Home Assistant 2026.10 or later.
 - A server with the DeepStack detection API (`/v1/vision/detection`), such as
-  [Blue Onyx](https://github.com/xnorpx/blue-onyx).
+  [Blue Onyx](https://github.com/xnorpx/blue-onyx). On Home Assistant OS
+  (Intel or AMD) it can run as an app: see
+  [Blue Onyx for Home Assistant](https://github.com/dario81/blue-onyx-app).
 - For Imou recordings: the official *Imou Life* integration. Alert pictures also
   need its event push.
 - For Arlo recordings: [hass-aarlo](https://github.com/twrecked/hass-aarlo).
@@ -34,8 +36,8 @@ install *Clip Detect* and restart Home Assistant.
 folder of your configuration and restart Home Assistant.
 
 Then open **Settings → Devices & services → Add integration → Clip Detect** and
-enter the address of the server, for example `http://192.168.1.10:32168`. The
-connection is tested before saving.
+enter the address of the server, for example `http://192.168.1.10:32168`. If you use the
+Blue Onyx app, the address is in its log. The connection is tested before saving.
 
 ## Settings
 
