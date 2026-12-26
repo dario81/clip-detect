@@ -41,7 +41,7 @@ On Linux with Python 3.14:
 
 ```shell
 python -m venv venv
-venv/bin/pip install ruff -r requirements_test.txt
+sh tests/install.sh venv/bin/python
 venv/bin/ruff check . && venv/bin/pytest
 ```
 
