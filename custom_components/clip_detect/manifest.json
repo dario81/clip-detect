@@ -2,6 +2,7 @@
   "domain": "clip_detect",
   "name": "Clip Detect",
   "after_dependencies": ["aarlo", "imou_life"],
+  "categories": ["ai_voice.image_recognition", "security_safety.cameras"],
   "codeowners": ["@dario81"],
   "config_flow": true,
   "dependencies": ["camera", "ffmpeg", "http", "image", "media_source"],
