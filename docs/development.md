@@ -26,6 +26,10 @@ recording to a file. Raise `RetryableError` for what may succeed at the next
 attempt and `ClipDetectError` for everything else. Then list the platform in
 `sources/__init__.py` and in the selector of `services.yaml`.
 
+Pass `remote=True` to `download_image` and `download_video` when the address comes
+from a cloud or from an event: addresses of the home network are then refused.
+Never pass files to ffmpeg without `INPUT_LIMITS`.
+
 ## Texts
 
 Texts are in `strings.json` and in `translations/`. The tests check that all

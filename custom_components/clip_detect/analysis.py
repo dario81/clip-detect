@@ -169,6 +169,7 @@ async def analyze_clip(
         frames = await media.extract_frames(
             hass, source, folder, rate, job.settings[CONF_FRAME_WIDTH]
         )
+        zones = job.zones
         best_index, best_found, best_score = 0, [], -1.0
         analyzed = 0
         previous = b""
@@ -178,7 +179,7 @@ async def analyze_clip(
                 continue  # repeated frame: the recording has a pause
             previous = content
             _, found = await detector.detect(
-                content, job.settings[CONF_OBJECTS], job.zones, job.threshold
+                content, job.settings[CONF_OBJECTS], zones, job.threshold
             )
             analyzed += 1
             score = found[0].score if found else 0.0

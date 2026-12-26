@@ -22,6 +22,8 @@ SAVE_MODES: Final = [SAVE_DETECTED, SAVE_ALWAYS, SAVE_NEVER]
 
 SUBENTRY_CAMERA: Final = "camera"
 
+MAX_PIXELS: Final = 50_000_000  # an 8K picture has 33 million
+
 COMMON_OBJECTS: Final = [
     "person",
     "bicycle",

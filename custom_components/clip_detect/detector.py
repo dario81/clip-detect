@@ -8,6 +8,8 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass
 import io
+import json
+import math
 
 import aiohttp
 from PIL import Image
@@ -15,6 +17,7 @@ from PIL import Image
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from .const import MAX_PIXELS
 from .errors import ClipDetectError
 from .zones import Zone
 
@@ -22,6 +25,9 @@ DETECTION_PATH = "/v1/vision/detection"
 # Ask for weaker detections too: the best score is reported even when it is
 # below the threshold, which helps when choosing one.
 SCORE_FLOOR = 0.3
+FORMATS = ("JPEG", "PNG", "WEBP", "GIF", "BMP")
+MAX_ANSWER_SIZE = 1024 * 1024
+MAX_DETECTIONS = 100
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,7 +50,9 @@ class Detection:
 def _as_jpeg(content: bytes) -> tuple[bytes, int, int]:
     """Return the picture as JPEG, with its width and height."""
     try:
-        with Image.open(io.BytesIO(content)) as picture:
+        with Image.open(io.BytesIO(content), formats=FORMATS) as picture:
+            if picture.width * picture.height > MAX_PIXELS:
+                raise ClipDetectError("too_large")
             if picture.format == "JPEG":
                 return content, picture.width, picture.height
             output = io.BytesIO()
@@ -82,11 +90,19 @@ class Detector:
             form.add_field("api_key", self._api_key)
         try:
             async with async_get_clientsession(self._hass).post(
-                self._url, data=form, timeout=aiohttp.ClientTimeout(total=30)
+                self._url,
+                data=form,
+                timeout=aiohttp.ClientTimeout(total=30),
+                allow_redirects=False,
             ) as response:
                 if response.status != 200:
                     raise ClipDetectError("server_status", status=response.status)
-                answer = await response.json(content_type=None)
+                text = bytearray()
+                async for chunk in response.content.iter_chunked(1 << 16):
+                    text += chunk
+                    if len(text) > MAX_ANSWER_SIZE:
+                        raise ClipDetectError("server_answer")
+                answer = json.loads(text)
         except (TimeoutError, aiohttp.ClientError) as err:
             raise ClipDetectError("server_unreachable") from err
         except ValueError as err:
@@ -112,10 +128,14 @@ class Detector:
                 )
                 if _inside(box, width, height, zones):
                     continue
-                found.append(Detection(label, float(item["confidence"]), box))
-        except (KeyError, TypeError, ValueError) as err:
+                score = float(item["confidence"])
+                if not math.isfinite(score):
+                    raise ClipDetectError("server_answer")
+                found.append(Detection(label, min(max(score, 0.0), 1.0), box))
+        except (KeyError, TypeError, ValueError, OverflowError) as err:
             raise ClipDetectError("server_answer") from err
-        return jpeg, sorted(found, key=lambda item: item.score, reverse=True)
+        found.sort(key=lambda item: item.score, reverse=True)
+        return jpeg, found[:MAX_DETECTIONS]
 
     async def check(self) -> None:
         """Send a blank picture to verify address and answer."""

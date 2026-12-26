@@ -1,6 +1,7 @@
 """Shared fixtures."""
 
 import io
+from ipaddress import ip_address
 from pathlib import Path
 import subprocess
 from unittest.mock import patch
@@ -29,6 +30,22 @@ def _ffmpeg():
         "homeassistant.components.ffmpeg.FFmpegManager.binary",
         imageio_ffmpeg.get_ffmpeg_exe(),
     ):
+        yield
+
+
+@pytest.fixture(autouse=True)
+def _names():
+    """Resolve names without a network: those ending in .home are local."""
+
+    async def addresses(hass, host):
+        if host.endswith(".home"):
+            return [ip_address("192.168.1.9")]
+        try:
+            return [ip_address(host)]
+        except ValueError:
+            return [ip_address("93.184.216.34")]
+
+    with patch("custom_components.clip_detect.media._addresses", addresses):
         yield
 
 

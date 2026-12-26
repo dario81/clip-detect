@@ -347,6 +347,12 @@
     "download_failed": {
       "message": "Download failed ({error})."
     },
+    "invalid_address": {
+      "message": "The address is not valid."
+    },
+    "address_refused": {
+      "message": "The address was refused because it leads to a device of the home network."
+    },
     "too_large": {
       "message": "The file is too large."
     },

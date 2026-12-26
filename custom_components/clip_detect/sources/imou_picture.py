@@ -59,7 +59,9 @@ def open_picture(data: bytes, serial: str, password: str | None = None) -> bytes
     if (i := _field(data, 0xB5, start)) is not None:
         clear = int.from_bytes(data[i + 3 : i + 6], "little")
         hidden = int.from_bytes(data[i + 6 : i + 9], "little")
-        vector = data[i + 27 : i + 43]
+        vector = data[i + 27 : min(i + 43, start)]
+        if len(vector) != 16:
+            raise UnreadablePicture("incomplete header")
         secrets = [item for item in (password, serial) if item]
 
         def decrypt(block: bytes, secret: str) -> bytes:

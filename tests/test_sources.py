@@ -102,6 +102,57 @@ async def test_imou_alert(hass, entry, aioclient_mock):
     assert result["detected"] is True
 
 
+def test_picture_with_a_short_header():
+    """A packet cut in the middle of its header is refused, not a crash."""
+    for extension in (bytes([0xB5, 0, 0, 0]), bytes([0xB5, 43]) + bytes(30)):
+        with pytest.raises(UnreadablePicture):
+            open_picture(packet(extension, picture()), SERIAL, "pass")
+
+
+@pytest.mark.parametrize(
+    ("address", "key"),
+    [
+        ("/api/states", "invalid_address"),
+        ("x", "invalid_address"),
+        ("http://[", "invalid_address"),
+        ("file:///etc/passwd", "invalid_address"),
+        ("http://127.0.0.1:8123/a.jpg", "address_refused"),
+        ("http://router.home/a.jpg", "address_refused"),
+    ],
+)
+async def test_imou_alert_addresses(hass, entry, aioclient_mock, address, key):
+    """An alert cannot send Home Assistant to the home network."""
+    camera = imou_camera(hass)
+    push = ModuleType("pyimouapi2.push")
+    push.alarm_picture_url = lambda raw: raw.get("picture")
+    modules = {"pyimouapi2": ModuleType("pyimouapi2"), "pyimouapi2.push": push}
+    with patch.dict(sys.modules, modules):
+        hass.bus.async_fire(
+            "imou_life_alarm", {"device_id": SERIAL, "raw": {"picture": address}}
+        )
+        with pytest.raises(ClipDetectError) as err:
+            await call(hass, "analyze_imou_alert", entity_id=camera.entity_id)
+    assert err.value.key == key
+    assert aioclient_mock.call_count == 0
+
+
+async def test_imou_alerts_do_not_pile_up(hass):
+    """Old alerts are forgotten and endless addresses ignored."""
+    alerts = imou.ImouAlerts(hass)
+    push = ModuleType("pyimouapi2.push")
+    push.alarm_picture_url = lambda raw: raw.get("picture")
+    modules = {"pyimouapi2": ModuleType("pyimouapi2"), "pyimouapi2.push": push}
+
+    def event(serial, address):
+        return SimpleNamespace(data={"device_id": serial, "raw": {"picture": address}})
+
+    with patch.dict(sys.modules, modules), patch.object(imou, "ALERT_AGE", 0):
+        for number in range(20):
+            await alerts.receive(event(f"S{number}", "https://imou.test/p"))
+        await alerts.receive(event("long", "https://imou.test/" + "a" * 5000))
+    assert list(alerts._last) == ["S19"]
+
+
 async def test_imou_without_alert(hass, entry):
     """Without an alert the action gives up."""
     camera = imou_camera(hass)
@@ -149,3 +200,22 @@ async def test_arlo_recording(hass, entry, clip, aioclient_mock):
     result = await call(hass, "analyze_recording", entity_id=camera.entity_id)
     assert result["detected"] is True
     assert result["clip_start"] == arlo.clip_start(address).isoformat()
+
+
+@pytest.mark.parametrize(
+    ("address", "key"),
+    [
+        ("/api/states", "invalid_address"),
+        ("http://router.home/a.mp4", "address_refused"),
+    ],
+)
+async def test_arlo_addresses(hass, entry, aioclient_mock, address, key):
+    """The address of a recording cannot lead to the home network."""
+    camera = er.async_get(hass).async_get_or_create(
+        "camera", "aarlo", "x", suggested_object_id="porch"
+    )
+    hass.states.async_set(camera.entity_id, "idle", {"last_video": address})
+    with pytest.raises(ClipDetectError) as err:
+        await call(hass, "analyze_recording", entity_id=camera.entity_id)
+    assert err.value.key == key
+    assert aioclient_mock.call_count == 0

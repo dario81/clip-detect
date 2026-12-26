@@ -222,6 +222,12 @@ A questo livello il registro contiene nomi di file e risultati, non indirizzi o 
 - Imou consegna i filmati in tempo reale: 20 secondi di filmato ne richiedono almeno altrettanti.
 - Le playlist HLS cifrate o con intervalli di byte non sono supportate.
 - Di un filmato si analizzano al massimo 600 fotogrammi.
+- Le foto possono avere al massimo 30 MB e 50 megapixel, i filmati 500 MB, una
+  telecamera 50 zone da ignorare.
+- Le playlist, i reindirizzamenti e gli indirizzi inviati da Imou e Arlo possono
+  portare a internet, ma non ad altri dispositivi della rete di casa. Un indirizzo
+  che scrivi tu può essere locale.
+- Un filmato che non si può convertire in MP4 viene analizzato ma non salvato.
 - Qualsiasi utente di Home Assistant che può eseguire azioni può fargli leggere un
   indirizzo o un file consentito.
 - Quando riprendi delle persone, rispetta le norme sulla privacy del luogo in cui vivi.

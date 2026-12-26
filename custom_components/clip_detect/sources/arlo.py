@@ -33,6 +33,6 @@ async def find_clip(
         raise ClipDetectError("no_recording")
 
     async def fetch(target: Path) -> None:
-        await download_video(hass, address, target)
+        await download_video(hass, str(address), target, remote=True)
 
     return Clip(fetch, clip_start(address))

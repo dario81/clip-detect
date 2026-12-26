@@ -28,6 +28,7 @@ FIRST_WAIT = 12  # s: a recording is never listed sooner
 LIST_PAUSE = 8  # s between readings of the list, which Imou limits
 ALERT_WAIT = 5  # s: the alert comes together with the motion sensor
 ALERT_AGE = 30  # s: an older alert belongs to another movement
+MAX_ADDRESS = 4096  # characters
 PICTURE_WAIT = 20  # s: the picture is uploaded shortly after the alert
 
 
@@ -59,11 +60,17 @@ class ImouAlerts:
             return
         raw = event.data.get("raw")
         address = alarm_picture_url(raw) if isinstance(raw, dict) else None
-        if not address:
+        if not isinstance(address, str) or not 0 < len(address) <= MAX_ADDRESS:
             _LOGGER.debug("Imou alert without a picture")
             return
+        now = time.monotonic()
         async with self._news:
-            self._last[str(event.data.get("device_id"))] = (time.monotonic(), address)
+            self._last = {
+                serial: alert
+                for serial, alert in self._last.items()
+                if now - alert[0] < ALERT_AGE
+            }
+            self._last[str(event.data.get("device_id"))[:100]] = (now, address)
             self._news.notify_all()
 
     async def _recent(self, serial: str) -> str:
@@ -86,7 +93,7 @@ class ImouAlerts:
         deadline = time.monotonic() + PICTURE_WAIT
         while True:
             try:
-                packet = await download_image(self._hass, address)
+                packet = await download_image(self._hass, address, remote=True)
                 if packet:
                     break
             except RetryableError:

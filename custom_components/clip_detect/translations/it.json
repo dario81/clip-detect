@@ -347,6 +347,12 @@
     "download_failed": {
       "message": "Scaricamento non riuscito ({error})."
     },
+    "invalid_address": {
+      "message": "L'indirizzo non è valido."
+    },
+    "address_refused": {
+      "message": "Indirizzo rifiutato perché porta a un dispositivo della rete di casa."
+    },
     "too_large": {
       "message": "Il file è troppo grande."
     },

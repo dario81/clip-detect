@@ -222,6 +222,12 @@ At this level the log contains file names and results, not addresses or keys.
 - Imou delivers recordings in real time: a 20 second clip takes at least as long.
 - Encrypted HLS playlists and those with byte ranges are not supported.
 - At most 600 frames of a clip are analyzed.
+- Pictures are limited to 30 MB and 50 megapixels, clips to 500 MB, a camera to
+  50 zones to ignore.
+- Playlists, redirects and the addresses sent by Imou and Arlo may lead to the
+  internet, but not to other devices of your home network. An address that you
+  write yourself may be local.
+- A clip that cannot be repackaged as MP4 is analyzed but not saved.
 - Any user of Home Assistant who can call actions can have it read an address or
   an allowed file.
 - Respect the privacy rules that apply where you live when recording people.

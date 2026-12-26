@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-import shutil
 
 import voluptuous as vol
 
@@ -19,6 +18,7 @@ from homeassistant.core import (
 )
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 from homeassistant.util import slugify
 
@@ -45,11 +45,18 @@ CONF_MEDIA = "media_content_id"
 CONF_SINCE = "since"
 CONF_WAIT = "wait"
 
+MAX_OBJECTS = 100
+MAX_ZONES = 50
+
 PERCENT = vol.All(vol.Coerce(float), vol.Range(10, 100))
 COMMON = {
-    vol.Optional(CONF_OBJECTS): vol.All(cv.ensure_list, [cv.string]),
+    vol.Optional(CONF_OBJECTS): vol.All(
+        cv.ensure_list, vol.Length(max=MAX_OBJECTS), [cv.string]
+    ),
     vol.Optional(CONF_CONFIDENCE): PERCENT,
-    vol.Optional(CONF_IGNORE_ZONES): vol.All(cv.ensure_list, [parse_zone]),
+    vol.Optional(CONF_IGNORE_ZONES): vol.All(
+        cv.ensure_list, vol.Length(max=MAX_ZONES), [parse_zone]
+    ),
     vol.Optional(CONF_ANNOTATE): cv.boolean,
     vol.Optional(CONF_SAVE): vol.In(SAVE_MODES),
 }
@@ -120,7 +127,7 @@ async def _image_content(hass: HomeAssistant, data: dict) -> bytes:
     elif path := data.get(CONF_PATH):
         origin = await hass.async_add_executor_job(media.allowed_path, hass, path)
     if isinstance(origin, Path):
-        return await hass.async_add_executor_job(origin.read_bytes)
+        return await hass.async_add_executor_job(media.read_image, origin)
     if origin:
         return await media.download_image(hass, origin)
 
@@ -145,7 +152,7 @@ def _clip(hass: HomeAssistant, data: dict) -> Clip:
         elif path := data.get(CONF_PATH):
             origin = await hass.async_add_executor_job(media.allowed_path, hass, path)
         if isinstance(origin, Path):
-            await hass.async_add_executor_job(shutil.copyfile, origin, target)
+            await hass.async_add_executor_job(media.copy_video, origin, target)
         else:
             await media.download_video(hass, origin, target)
 
@@ -174,6 +181,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
         since = call.data.get(CONF_SINCE) or dt_util.now()
         if since.tzinfo is None:
             since = since.replace(tzinfo=dt_util.get_default_time_zone())
+        # Only real cameras get a lock: locks are never thrown away
+        if er.async_get(hass).async_get(call.data[CONF_ENTITY_ID]) is None:
+            raise ClipDetectError(
+                "unsupported_camera", entity=call.data[CONF_ENTITY_ID]
+            )
         # Battery cameras serve one recording at a time
         async with entry.runtime_data.locks[call.data[CONF_ENTITY_ID]]:
             clip = await find_clip(
